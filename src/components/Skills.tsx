@@ -32,6 +32,16 @@ const skills = [
     description: "Capable of developing cross-platform, native mobile applications for iOS and Android.",
   },
   {
+    name: "Git",
+    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/git/git-original.svg",
+    description: "Proficient in version control, branching strategies, and managing codebase history seamlessly.",
+  },
+  {
+    name: "GitHub",
+    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/github/github-original.svg",
+    description: "Experienced in collaborative development, managing pull requests, code reviews, and utilizing GitHub Actions for CI/CD.",
+  },
+  {
     name: "Canva",
     icon: "https://freepnglogo.com/images/all_img/1691829400logo-canva-png.png",
     description: "Proficient in quick graphic design, branding collateral, and social media asset creation.",
