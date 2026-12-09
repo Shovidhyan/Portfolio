@@ -1,197 +1,290 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Mail, Phone, Github } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight, Github, Linkedin, Mail, MapPin, MessageCircle, Phone, Send } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { Reveal } from "./fx/Reveal";
+import { Magnetic } from "./fx/Magnetic";
+
+const contactDetails = [
+  {
+    icon: Phone,
+    label: "Phone",
+    value: "+91 93448 04104",
+    href: "tel:+919344804104",
+    external: false,
+  },
+  {
+    icon: MapPin,
+    label: "Based in",
+    value: "Coimbatore, India",
+    href: undefined,
+    external: false,
+  },
+];
+
+const socials = [
+  { label: "GitHub", href: "https://github.com/shovidhyan", icon: Github },
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/in/shovidhyan-devaraj/",
+    icon: Linkedin,
+  },
+  { label: "Email", href: "mailto:shovidhyan77@gmail.com", icon: Mail },
+];
 
 const Contact = () => {
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    message: "",
-  });
+  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
   const { toast } = useToast();
+  const reduce = useReducedMotion();
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
 
-    // Construct the formatted WhatsApp message
-    const targetPhoneNumber = "919344804104"; // Your number with country code (no '+' or spaces)
-    const textMessage = `Hello Shovidhyan,
-
-*Name:* ${formData.name}
-*Email:* ${formData.email}
-*Message:* ${formData.message}`;
-
+    const targetPhoneNumber = "919344804104";
+    const textMessage = `Hello Shovidhyan,\n\n*Name:* ${formData.name}\n*Email:* ${formData.email}\n*Message:* ${formData.message}`;
     const encodedText = encodeURIComponent(textMessage);
 
-    // Detect if device is a mobile device to determine optimal WhatsApp deep link api
     const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
-      navigator.userAgent
+      navigator.userAgent,
     );
 
-    const whatsappUrl = isMobile 
-      ? `whatsapp://send?phone=${targetPhoneNumber}&text=${encodedText}` 
+    const whatsappUrl = isMobile
+      ? `whatsapp://send?phone=${targetPhoneNumber}&text=${encodedText}`
       : `https://web.whatsapp.com/send?phone=${targetPhoneNumber}&text=${encodedText}`;
 
-    // Show confirmation toast UI
     toast({
-      title: "Opening WhatsApp...",
-      description: "Redirecting you to send your message details safely!",
+      title: "Opening WhatsApp…",
+      description: "Your message is ready — just hit send.",
     });
 
-    // Reset input fields
     setFormData({ name: "", email: "", message: "" });
-
-    // Open WhatsApp in a new tab/app instance
     window.open(whatsappUrl, "_blank");
   };
 
-  const contactInfo = [
-    {
-      icon: Mail,
-      label: "Email",
-      value: "shovidhyan77@gmail.com",
-      link: "mailto:shovidhyan77@gmail.com",
-    },
-    {
-      icon: Phone,
-      label: "Phone",
-      value: "+91 9344804104",
-      link: "tel:+919344804104",
-    },
-    {
-      icon: Github,
-      label: "GitHub",
-      value: "github.com/shovidhyan",
-      link: "https://github.com/shovidhyan",
-    },
-  ];
+  const fieldClass =
+    "h-12 w-full rounded-xl border border-line bg-transparent px-4 text-sm text-foreground transition-colors placeholder:text-muted-foreground/55 focus:border-primary/60 focus:outline-none focus:ring-0";
 
   return (
-    <section id="contact" className="py-20 relative overflow-hidden">
-      {/* Background Effects */}
-      <div className="absolute inset-0 -z-10">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/10 rounded-full blur-3xl" />
-      </div>
-
-      <div className="container px-4 mx-auto">
-        <div className="text-center mb-16 space-y-4">
-          <h2 className="text-5xl md:text-6xl font-bold">
-            <span className="text-gradient">Contact Me</span>
-          </h2>
-          <p className="text-xl text-muted-foreground">Get in Touch</p>
-        </div>
-
-        <div className="grid lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
-          {/* Contact Form */}
-          <div className="bg-card border border-primary/20 rounded-2xl p-8 space-y-6 animate-slide-in-left">
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">Name</label>
-                <Input
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  placeholder="Your name"
-                  required
-                  className="bg-background border-primary/30 focus:border-primary transition-colors"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">Email</label>
-                <Input
-                  type="email"
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  placeholder="your.email@example.com"
-                  required
-                  className="bg-background border-primary/30 focus:border-primary transition-colors"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-foreground">Message</label>
-                <Textarea
-                  value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  placeholder="Your message..."
-                  required
-                  rows={6}
-                  className="bg-background border-primary/30 focus:border-primary transition-colors resize-none"
-                />
-              </div>
-
-              <Button
-                type="submit"
-                size="lg"
-                className="w-full bg-gradient-to-r from-primary to-accent hover:from-primary-glow hover:to-accent-glow transition-all duration-300 glow-effect"
-              >
-                Send Message
-              </Button>
-            </form>
+    <section id="contact" className="relative overflow-hidden pb-24 pt-8 md:pb-32 md:pt-10">
+      <div className="container-x">
+        <div className="relative overflow-hidden rounded-[2rem] border border-line bg-card/40 sm:rounded-[2.75rem]">
+          {/* Panel backdrop */}
+          <div aria-hidden className="pointer-events-none absolute inset-0">
+            <div className="absolute inset-0 bg-grid opacity-[0.2] [mask-image:radial-gradient(ellipse_80%_80%_at_20%_0%,black,transparent)]" />
+            <div className="absolute -right-24 -top-24 h-[420px] w-[420px] rounded-full bg-primary/[0.09] blur-[120px]" />
           </div>
 
-          {/* Contact Info */}
-          <div className="space-y-8 animate-slide-in-right">
-            <div className="bg-card border border-primary/20 rounded-2xl p-8 space-y-6">
-              <h3 className="text-2xl font-bold text-gradient">Let's Connect</h3>
-              <p className="text-muted-foreground leading-relaxed">
-                I'm always open to discussing new projects, creative ideas, or opportunities to be part of your vision.
-              </p>
+          <div className="relative grid gap-12 p-6 sm:p-10 lg:grid-cols-2 lg:gap-16 lg:p-16">
+            {/* Left: copy */}
+            <div>
+              <Reveal>
+                <div className="flex items-center gap-3">
+                  <span className="eyebrow text-primary">05</span>
+                  <span className="h-px w-10 bg-line" />
+                  <span className="eyebrow">Contact</span>
+                </div>
 
-              <div className="space-y-4 pt-4">
-                {contactInfo.map((info) => {
-                  const Icon = info.icon;
-                  return (
-                    <a
-                      key={info.label}
-                      href={info.link}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex items-center gap-4 p-4 bg-background rounded-xl border border-primary/20 hover:border-primary/50 transition-all duration-300 hover:scale-105"
-                    >
-                      <div className="w-12 h-12 bg-gradient-to-br from-primary to-accent rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
-                        <Icon className="w-6 h-6 text-primary-foreground" />
-                      </div>
-                      <div className="flex-1">
-                        <div className="text-sm text-muted-foreground">{info.label}</div>
-                        <div className="font-semibold text-foreground">{info.value}</div>
-                      </div>
-                    </a>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Social Links */}
-            <div className="bg-card border border-primary/20 rounded-2xl p-8">
-              <h3 className="text-xl font-bold text-gradient mb-4">Find Me Online</h3>
-              <div className="flex gap-4">
-                <a
-                  href="https://github.com/shovidhyan"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 py-3 bg-background border border-primary/30 rounded-xl text-center font-semibold hover:bg-primary/10 hover:border-primary transition-all duration-300 hover:scale-105"
+                <motion.div
+                  initial={reduce ? false : "hidden"}
+                  whileInView="show"
+                  viewport={{ once: true, amount: 0.4 }}
                 >
-                  <div className="flex items-center justify-center gap-2">
-                    <Github className="w-4 h-4" />
-                    GitHub
-                  </div>
-                </a>
+                  <motion.h2
+                    variants={{
+                      hidden: { y: 26, clipPath: "inset(-6% -6% 100% -6%)" },
+                      show: {
+                        y: 0,
+                        clipPath: "inset(-6% -6% -22% -6%)",
+                        transition: { duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.06 },
+                      },
+                    }}
+                    className="display-title mt-6 text-[clamp(2.75rem,5vw,4.6rem)]"
+                  >
+                    Have an idea?
+                    <br />
+                    <span className="italic text-primary">Let&apos;s make it real.</span>
+                  </motion.h2>
+                </motion.div>
+
+                <p className="mt-6 max-w-md text-sm leading-relaxed text-muted-foreground">
+                  Open to freelance projects, full-time roles and interesting conversations. Tell
+                  me what you&apos;re building — I reply fast and honestly.
+                </p>
+              </Reveal>
+
+              <Reveal delay={0.1}>
                 <a
                   href="mailto:shovidhyan77@gmail.com"
-                  className="flex-1 py-3 bg-gradient-to-r from-primary to-accent rounded-xl text-center font-semibold text-primary-foreground hover:from-primary-glow hover:to-accent-glow transition-all duration-300 hover:scale-105"
+                  className="group mt-9 inline-flex flex-col gap-1.5"
                 >
-                  <div className="flex items-center justify-center gap-2">
-                    <Mail className="w-4 h-4" />
-                    Email
-                  </div>
+                  <span className="eyebrow">Email me</span>
+                  <span className="link-sweep font-display text-2xl text-foreground transition-colors group-hover:text-primary sm:text-3xl">
+                    shovidhyan77@gmail.com
+                  </span>
                 </a>
-              </div>
+              </Reveal>
+
+              <Reveal delay={0.16} className="mt-8 grid gap-3 sm:grid-cols-2">
+                {contactDetails.map((detail) => {
+                  const Icon = detail.icon;
+                  const content = (
+                    <>
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line text-muted-foreground transition-colors group-hover:border-primary/40 group-hover:text-primary">
+                        <Icon className="h-4 w-4" strokeWidth={1.5} />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
+                          {detail.label}
+                        </span>
+                        <span className="mt-0.5 block truncate text-sm font-medium">
+                          {detail.value}
+                        </span>
+                      </span>
+                    </>
+                  );
+
+                  return detail.href ? (
+                    <a
+                      key={detail.label}
+                      href={detail.href}
+                      className="group flex items-center gap-3 rounded-2xl border border-line bg-background/40 p-4 transition-colors hover:border-primary/40"
+                    >
+                      {content}
+                    </a>
+                  ) : (
+                    <div
+                      key={detail.label}
+                      className="group flex items-center gap-3 rounded-2xl border border-line bg-background/40 p-4"
+                    >
+                      {content}
+                    </div>
+                  );
+                })}
+              </Reveal>
+
+              <Reveal delay={0.22} className="mt-7 flex flex-wrap items-center gap-3">
+                {socials.map((social) => (
+                  <a
+                    key={social.label}
+                    href={social.href}
+                    target={social.href.startsWith("http") ? "_blank" : undefined}
+                    rel="noreferrer"
+                    aria-label={social.label}
+                    className="grid h-10 w-10 place-items-center rounded-full border border-line text-muted-foreground transition-colors hover:border-primary/60 hover:text-primary"
+                  >
+                    <social.icon className="h-4 w-4" />
+                  </a>
+                ))}
+                <span className="h-px flex-1 bg-line" />
+                <span className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
+                  <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+                  Available for work
+                </span>
+              </Reveal>
             </div>
+
+            {/* Right: form */}
+            <Reveal delay={0.12} y={34}>
+              <form
+                onSubmit={handleSubmit}
+                className="rounded-[1.5rem] border border-line bg-background/60 p-6 backdrop-blur sm:p-8"
+              >
+                <div className="flex items-center justify-between">
+                  <h3 className="font-display text-2xl">Send a message</h3>
+                  <span className="flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
+                    <span className="relative flex h-1.5 w-1.5">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-60" />
+                      <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
+                    </span>
+                    Online
+                  </span>
+                </div>
+
+                <div className="mt-7 space-y-5">
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <label className="block space-y-2">
+                      <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
+                        Your name
+                      </span>
+                      <input
+                        type="text"
+                        required
+                        value={formData.name}
+                        onChange={(event) => setFormData({ ...formData, name: event.target.value })}
+                        placeholder="Ada Lovelace"
+                        className={fieldClass}
+                      />
+                    </label>
+
+                    <label className="block space-y-2">
+                      <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
+                        Email
+                      </span>
+                      <input
+                        type="email"
+                        required
+                        value={formData.email}
+                        onChange={(event) =>
+                          setFormData({ ...formData, email: event.target.value })
+                        }
+                        placeholder="you@example.com"
+                        className={fieldClass}
+                      />
+                    </label>
+                  </div>
+
+                  <label className="block space-y-2">
+                    <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
+                      Message
+                    </span>
+                    <textarea
+                      required
+                      rows={5}
+                      value={formData.message}
+                      onChange={(event) =>
+                        setFormData({ ...formData, message: event.target.value })
+                      }
+                      placeholder="Tell me about your idea, timeline or the problem you're solving…"
+                      className="w-full resize-none rounded-xl border border-line bg-transparent px-4 py-3 text-sm text-foreground transition-colors placeholder:text-muted-foreground/55 focus:border-primary/60 focus:outline-none focus:ring-0"
+                    />
+                  </label>
+
+                  <Magnetic strength={0.12} className="w-full">
+                    <button
+                      type="submit"
+                      data-cursor
+                      data-cursor-label="Send"
+                      className="group relative inline-flex w-full items-center justify-center gap-3 overflow-hidden rounded-full bg-primary px-6 py-4 text-sm font-semibold text-primary-foreground transition-colors duration-300 hover:bg-primary/90"
+                    >
+                      <span
+                        aria-hidden
+                        className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full"
+                      />
+                      <span className="relative">Send message</span>
+                      <Send className="relative h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                    </button>
+                  </Magnetic>
+
+                  <p className="flex items-center justify-center gap-2 text-center font-mono text-[9px] uppercase tracking-[0.14em] text-muted-foreground">
+                    <MessageCircle className="h-3 w-3" />
+                    Opens WhatsApp with your message ready
+                  </p>
+                </div>
+              </form>
+            </Reveal>
           </div>
+        </div>
+
+        <div className="mt-10 flex items-center justify-center">
+          <a
+            href="mailto:shovidhyan77@gmail.com"
+            className="group inline-flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.22em] text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Still scrolling? Just email me
+            <span className="grid h-7 w-7 place-items-center rounded-full border border-line transition-colors group-hover:border-primary/60 group-hover:text-primary">
+              <ArrowUpRight className="h-3 w-3 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </span>
+          </a>
         </div>
       </div>
     </section>

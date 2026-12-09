@@ -1,181 +1,299 @@
-import { ExternalLink, Github, ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import image2 from "./ui/assets/image2.png"; // Kept for Text to Speech
-import image3 from "./ui/assets/image2.png"; // Kept for Sign to Speech
-import Pic3 from "./ui/assets/Screenshot (165).png"; // Business Reputation Image
-import Pic4 from "./ui/assets/Screenshot (166).png"; // Re-mapped to Business Reputation
-import Pic5 from "./ui/assets/Screenshot (167).png"; // Re-mapped to Omega Care
+import { useState } from "react";
+import { ArrowUpRight, ExternalLink, Github } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { SectionHeading } from "./fx/SectionHeading";
+import { Reveal } from "./fx/Reveal";
+import { TiltCard } from "./fx/TiltCard";
 
-import { useEffect, useState, useRef } from "react";
+import image2 from "./ui/assets/image2.png";
+import image3 from "./ui/assets/image2.png";
+import Pic4 from "./ui/assets/business-reputation.jpg";
+import Pic5 from "./ui/assets/omega-care.jpg";
 
-const projects = [
+interface Project {
+  title: string;
+  description: string;
+  image: string;
+  live?: string;
+  github?: string;
+  tags: string[];
+  category: string;
+}
+
+const projects: Project[] = [
   {
     title: "Kaimas Shopping",
     description:
-      "An e-commerce platform built to deliver a seamless online shopping experience with modern UI elements.",
-    image:
-      "https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=800&h=600&fit=crop",
+      "An e-commerce platform built to deliver a seamless online shopping experience with a modern, unfussy interface.",
+    image: "https://images.unsplash.com/photo-1472851294608-062f824d29cc?w=1200&h=900&fit=crop",
     live: "https://kaimasshopping.com/",
-    tags: ["E-Commerce", "Web Development", "Live Project"],
+    tags: ["E-Commerce", "Web", "Live"],
+    category: "Commerce",
   },
   {
     title: "Rockfour Energy",
     description:
-      "A professional web interface designed for energy sector solutions, showcasing services and corporate features.",
-    image:
-      "https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=800&h=600&fit=crop",
+      "A professional web presence for the energy sector, balancing corporate credibility with a clear service story.",
+    image: "https://images.unsplash.com/photo-1466611653911-95081537e5b7?w=1200&h=900&fit=crop",
     live: "https://rockfourenergy.com/",
     tags: ["Energy", "Corporate", "Modern UI"],
+    category: "Corporate",
   },
   {
     title: "Sign to Speech",
     description:
-      "An accessibility tool converting sign language gestures into natural speech using ML.",
+      "An accessibility tool that converts sign-language gestures into natural speech using machine learning.",
     image: image3,
     github: "https://github.com/Shovidhyan/Sign-to-Speech",
     live: "https://shovidhyan.github.io/Sign-to-Speech/",
     tags: ["TypeScript", "AI/ML", "Accessibility"],
+    category: "Assistive tech",
   },
   {
     title: "Task Master",
     description:
-      "A productivity app to manage tasks and projects with clean UI and smooth workflow.",
-    image:
-      "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?w=800&h=600&fit=crop",
+      "A productivity app for managing tasks and projects, built around a clean flow and a calm interface.",
+    image: "https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?w=1200&h=900&fit=crop",
     github: "https://github.com/Shovidhyan/Task-Master",
     live: "https://shovidhyan.github.io/Task-Master/",
     tags: ["TypeScript", "React", "Productivity"],
+    category: "Productivity",
   },
   {
     title: "Text to Speech",
     description:
-      "A web tool converting text into natural-sounding speech using browser APIs.",
+      "A tiny web tool that turns written text into natural-sounding speech using the browser's speech APIs.",
     image: image2,
     github: "https://github.com/Shovidhyan/Text-to-Speech",
     live: "https://shovidhyan.github.io/Text-to-Speech/",
     tags: ["JavaScript", "Web Speech API", "Audio"],
+    category: "Utility",
   },
   {
     title: "Business Reputation Analyzer",
     description:
-      "An AI-powered analytics tool providing business sentiment insights and scoring.",
+      "An AI-powered analytics tool that reads sentiment and surfaces a clear reputation score for a business.",
     image: Pic4,
     live: "https://huggingface.co/spaces/shovidhyan/Business_Reputation_Insights_Analyzer",
     tags: ["AI/ML", "NLP", "HuggingFace"],
+    category: "AI / NLP",
   },
   {
     title: "Omega Care Coimbatore",
     description:
-      "A complete home nursing service website with maps, forms, and responsive sections.",
+      "A complete home-nursing website with location maps, enquiry forms and responsive service sections.",
     image: Pic5,
     github: "https://github.com/Shovidhyan/omega-care-coimbatore",
     live: "https://shovidhyan.github.io/omega-care-coimbatore/",
     tags: ["React", "Healthcare", "UI/UX"],
+    category: "Healthcare",
   },
 ];
 
 const Projects = () => {
-  const [activeDot, setActiveDot] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
-  const scrollRef = useRef(null);
-
-  const cardWidth = 380 + 32; 
-
-  useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollTo({
-        left: activeDot * cardWidth,
-        behavior: "smooth",
-      });
-    }
-  }, [activeDot, cardWidth]);
-
-  useEffect(() => {
-    if (isHovered) return;
-
-    const interval = setInterval(() => {
-      setActiveDot((prev) => (prev + 1) % projects.length);
-    }, 2500);
-
-    return () => clearInterval(interval);
-  }, [isHovered]);
-
-  const handlePrev = () => {
-    setActiveDot((prev) => (prev === 0 ? projects.length - 1 : prev - 1));
-  };
-
-  const handleNext = () => {
-    setActiveDot((prev) => (prev + 1) % projects.length);
-  };
+  const [active, setActive] = useState(0);
+  const activeProject = projects[active];
 
   return (
-    <section id="projects" className="py-20 relative overflow-hidden">
-      <div className="container px-4 mx-auto">
-        <div className="text-center mb-16 space-y-4">
-          <h2 className="text-5xl md:text-6xl font-bold">
-            <span className="text-gradient">Projects</span>
-          </h2>
-          <p className="text-xl text-muted-foreground">MY CREATION</p>
-        </div>
+    <section id="projects" className="section-pad relative overflow-hidden">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute right-0 top-1/4 h-[500px] w-[500px] rounded-full bg-primary/[0.05] blur-[150px]" />
+      </div>
 
-        {/* DESKTOP HORIZONTAL CAROUSEL WITH ARROWS */}
-        <div 
-          className="hidden lg:block relative group/carousel"
-          onMouseEnter={() => setIsHovered(true)}
-          onMouseLeave={() => setIsHovered(false)}
-        >
-          {/* Left Arrow Button */}
-          <button
-            onClick={handlePrev}
-            className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-6 z-20 bg-background/80 hover:bg-primary/20 border border-primary/30 p-3 rounded-full shadow-lg backdrop-blur-sm transition-all duration-300 opacity-0 group-hover/carousel:opacity-100 group-hover/carousel:translate-x-2"
-            aria-label="Previous Projects"
-          >
-            <ChevronLeft className="w-6 h-6 text-primary" />
-          </button>
+      <div className="container-x">
+        <SectionHeading
+          index="04"
+          label="Selected work"
+          title={
+            <>
+              Things I&apos;ve <span className="italic text-primary">shipped.</span>
+            </>
+          }
+          description={
+            <>
+              Seven projects — live products, experiments and useful little tools. Hover the index
+              to preview, click to visit.
+            </>
+          }
+        />
 
-          {/* Scrollable Frame Container */}
-          <div
-            ref={scrollRef}
-            className="overflow-x-auto whitespace-nowrap no-scrollbar py-4 scroll-smooth"
-            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }} 
-          >
-            <div className="flex gap-8">
-              {projects.map((project) => (
-                <div key={project.title} className="inline-block w-[380px] shrink-0 whitespace-normal">
-                  <ProjectCard project={project} />
-                </div>
-              ))}
+        {/* Desktop: interactive index + preview */}
+        <div className="mt-14 hidden gap-16 lg:grid lg:grid-cols-[0.95fr_1.05fr]">
+          <div>
+            <div className="flex items-center justify-between border-b border-line pb-4">
+              <span className="eyebrow">Index</span>
+              <span className="eyebrow">07 projects</span>
+            </div>
+
+            {projects.map((project, index) => {
+              const href = project.live ?? project.github;
+              const isActive = active === index;
+              return (
+                <a
+                  key={project.title}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  data-cursor
+                  data-cursor-label="Open"
+                  onMouseEnter={() => setActive(index)}
+                  onFocus={() => setActive(index)}
+                  className="group relative isolate flex items-center gap-5 border-b border-line py-5 before:absolute before:inset-0 before:-z-10 before:origin-left before:scale-x-0 before:bg-primary/[0.05] before:transition-transform before:duration-500 before:ease-out hover:before:scale-x-100"
+                >
+                  <span
+                    className={cn(
+                      "font-mono text-[10px] transition-colors duration-300",
+                      isActive ? "text-primary" : "text-muted-foreground",
+                    )}
+                  >
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+
+                  <div className="min-w-0 flex-1">
+                    <h3
+                      className={cn(
+                        "truncate font-display text-3xl transition-all duration-300 group-hover:translate-x-1",
+                        isActive ? "text-primary" : "text-foreground group-hover:text-primary",
+                      )}
+                    >
+                      {project.title}
+                    </h3>
+                    <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-foreground">
+                      {project.category}
+                    </p>
+                  </div>
+
+                  <span
+                    className={cn(
+                      "hidden rounded-full border border-line px-2.5 py-1 font-mono text-[8px] uppercase tracking-[0.14em] text-muted-foreground transition-opacity duration-300 xl:block",
+                      isActive ? "opacity-100" : "opacity-0",
+                    )}
+                  >
+                    {project.tags[0]}
+                  </span>
+
+                  <ArrowUpRight
+                    className={cn(
+                      "h-5 w-5 shrink-0 transition-all duration-300",
+                      isActive
+                        ? "-translate-y-0.5 translate-x-0.5 text-primary"
+                        : "text-muted-foreground opacity-40",
+                    )}
+                  />
+                </a>
+              );
+            })}
+
+            <div className="mt-8 flex items-center justify-between">
+              <a
+                href="https://github.com/shovidhyan"
+                target="_blank"
+                rel="noreferrer"
+                className="group inline-flex items-center gap-2 text-sm font-medium transition-colors hover:text-primary"
+              >
+                <Github className="h-4 w-4" />
+                View all on GitHub
+                <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </a>
+              <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
+                Hover to preview
+              </span>
             </div>
           </div>
 
-          {/* Right Arrow Button */}
-          <button
-            onClick={handleNext}
-            className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-6 z-20 bg-background/80 hover:bg-primary/20 border border-primary/30 p-3 rounded-full shadow-lg backdrop-blur-sm transition-all duration-300 opacity-0 group-hover/carousel:opacity-100 group-hover/carousel:-translate-x-2"
-            aria-label="Next Projects"
-          >
-            <ChevronRight className="w-6 h-6 text-primary" />
-          </button>
+          <div>
+            <div className="sticky top-28">
+              <TiltCard max={3}>
+                <div className="relative overflow-hidden rounded-[1.75rem] border border-line bg-card">
+                  <div className="relative aspect-[4/3]">
+                    {projects.map((project, index) => (
+                      <div
+                        key={project.title}
+                        aria-hidden={index !== active}
+                        className={cn(
+                          "absolute inset-0 transition-opacity duration-500 ease-out",
+                          index === active ? "opacity-100" : "pointer-events-none opacity-0",
+                        )}
+                      >
+                        <img
+                          src={project.image}
+                          alt={project.title}
+                          loading={index < 2 ? "eager" : "lazy"}
+                          className="h-full w-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+
+                        <div className="absolute inset-x-0 bottom-0 p-6">
+                          <div className="flex flex-wrap gap-1.5">
+                            {project.tags.map((tag) => (
+                              <span
+                                key={tag}
+                                className="rounded-full border border-white/20 bg-black/25 px-2.5 py-1 font-mono text-[8px] uppercase tracking-[0.14em] text-white/80 backdrop-blur-md"
+                              >
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                          <h3 className="mt-3 font-display text-3xl text-white">{project.title}</h3>
+                          <p className="mt-1.5 line-clamp-2 max-w-md text-xs leading-relaxed text-white/65">
+                            {project.description}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </TiltCard>
+
+              <div className="mt-4 flex items-center gap-2">
+                {activeProject.github ? (
+                  <a
+                    href={activeProject.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2.5 text-xs font-medium transition-colors hover:border-primary/60 hover:text-primary"
+                  >
+                    <Github className="h-3.5 w-3.5" />
+                    Source
+                  </a>
+                ) : null}
+                {activeProject.live ? (
+                  <a
+                    href={activeProject.live}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+                  >
+                    Visit live
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+                ) : null}
+                <span className="ml-auto font-mono text-[9px] uppercase tracking-[0.18em] text-muted-foreground">
+                  {String(active + 1).padStart(2, "0")} / 07
+                </span>
+              </div>
+
+              <div className="mt-4 flex gap-1">
+                {projects.map((project, index) => (
+                  <span
+                    key={project.title}
+                    className={cn(
+                      "h-px flex-1 transition-colors duration-300",
+                      index === active ? "bg-primary" : "bg-line",
+                    )}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
 
-        {/* DOTS NAVIGATION */}
-        <div className="hidden lg:flex justify-center gap-2 mt-8">
-          {projects.map((_, index) => (
-            <button
-              key={index}
-              onClick={() => setActiveDot(index)}
-              className={`h-2.5 rounded-full transition-all duration-300 ${
-                index === activeDot ? "bg-primary w-8" : "bg-primary/20 w-2.5 hover:bg-primary/50"
-              }`}
-              aria-label={`Go to slide ${index + 1}`}
-            />
-          ))}
-        </div>
-
-        {/* MOBILE/TABLET FALLBACK GRID */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:hidden mt-10">
-          {projects.map((project) => (
-            <ProjectCard key={project.title} project={project} />
+        {/* Mobile / tablet cards */}
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:hidden">
+          {projects.map((project, index) => (
+            <Reveal key={project.title} delay={(index % 2) * 0.05}>
+              <ProjectCard project={project} index={index} />
+            </Reveal>
           ))}
         </div>
       </div>
@@ -183,65 +301,70 @@ const Projects = () => {
   );
 };
 
-const ProjectCard = ({ project }) => (
-  <div className="group relative bg-card border border-primary/20 rounded-2xl overflow-hidden transition-all duration-500 hover:border-primary/50 card-hover h-full flex flex-col justify-between">
-    <div>
-      <div className="relative h-64 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-t from-card via-card/50 to-transparent z-10" />
+const ProjectCard = ({ project, index }: { project: Project; index: number }) => {
+  const href = project.live ?? project.github ?? "#";
+
+  return (
+    <div className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-line bg-card/50 transition-colors duration-500 hover:border-primary/40">
+      <a href={href} target="_blank" rel="noreferrer" className="relative block aspect-[4/3] overflow-hidden">
         <img
           src={project.image}
           alt={project.title}
-          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+          loading="lazy"
+          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
         />
-      </div>
+        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+        <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/30 px-2.5 py-1 font-mono text-[8px] uppercase tracking-[0.16em] text-white/80 backdrop-blur-md">
+          {String(index + 1).padStart(2, "0")}
+        </span>
+        <span className="absolute right-3 top-3 flex items-center gap-1.5 rounded-full border border-white/15 bg-black/30 px-2.5 py-1 font-mono text-[8px] uppercase tracking-[0.14em] text-white/80 backdrop-blur-md">
+          <span className="h-1 w-1 rounded-full bg-[#7fd1a5]" />
+          Live
+        </span>
+      </a>
 
-      <div className="p-6 space-y-4">
-        <h3 className="text-2xl font-bold text-gradient group-hover:scale-105 transition-transform inline-block">
-          {project.title}
-        </h3>
-
-        <p className="text-muted-foreground leading-relaxed line-clamp-3">
-          {project.description}
-        </p>
-
-        <div className="flex flex-wrap gap-2">
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex flex-wrap gap-1.5">
           {project.tags.map((tag) => (
             <span
               key={tag}
-              className="px-3 py-1 text-xs font-semibold bg-primary/10 text-primary border border-primary/30 rounded-full"
+              className="rounded-full border border-line px-2.5 py-1 font-mono text-[8px] uppercase tracking-[0.14em] text-muted-foreground"
             >
               {tag}
             </span>
           ))}
         </div>
-      </div>
-    </div>
 
-    <div className="p-6 pt-0">
-      <div className="flex gap-3 pt-4 border-t border-primary/10">
-        {project.github && (
-          <Button
-            size="sm"
-            variant="outline"
-            className="flex-1 border-primary/50 hover:bg-primary/10 hover:border-primary transition-all"
-            onClick={() => window.open(project.github, "_blank")}
+        <h3 className="mt-4 font-display text-2xl leading-tight">{project.title}</h3>
+        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+          {project.description}
+        </p>
+
+        <div className="mt-auto flex items-center gap-4 border-t border-line/70 pt-4">
+          <a
+            href={project.live ?? project.github}
+            target="_blank"
+            rel="noreferrer"
+            className="group/link inline-flex items-center gap-1.5 text-xs font-semibold text-primary"
           >
-            <Github className="w-4 h-4 mr-2" />
-            Code
-          </Button>
-        )}
-
-        <Button
-          size="sm"
-          className="flex-1 bg-gradient-to-r from-primary to-accent hover:from-primary-glow hover:to-accent-glow transition-all"
-          onClick={() => window.open(project.live, "_blank")}
-        >
-          <ExternalLink className="w-4 h-4 mr-2" />
-          Live Demo
-        </Button>
+            Live demo
+            <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5" />
+          </a>
+          {project.github ? (
+            <a
+              href={project.github}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <Github className="h-3.5 w-3.5" />
+              Code
+            </a>
+          ) : null}
+        </div>
       </div>
     </div>
-  </div>
-);
+  );
+};
 
 export default Projects;
